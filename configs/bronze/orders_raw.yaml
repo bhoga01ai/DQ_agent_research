@@ -1,0 +1,21 @@
+table:
+  project: my-project
+  dataset: bronze
+  table: orders_raw
+
+layer: bronze
+
+completeness_check:
+  enabled: true
+  severity: high
+  columns: [order_id, customer_id, order_ts]
+  null_threshold_pct: 0.1
+
+schema_validation:
+  enabled: true
+  severity: high
+  expected_schema_ref: "schemas/bronze/orders_raw.json"
+
+alerting:
+  min_severity: high
+  channels: ["slack:#dq-alerts"]

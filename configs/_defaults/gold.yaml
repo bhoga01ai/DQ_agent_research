@@ -1,0 +1,18 @@
+# Gold layer defaults
+schema_validation:
+  enabled: true
+  severity: high
+
+completeness_check:
+  enabled: true
+  severity: medium
+  null_threshold_pct: 0.0
+
+uniqueness_duplicate:
+  enabled: true
+  severity: critical
+  max_duplicate_rate_pct: 0.0
+
+alerting:
+  min_severity: high
+  channels: []

@@ -1,0 +1,16 @@
+# Bronze layer defaults
+schema_validation:
+  enabled: true
+  severity: high
+
+completeness_check:
+  enabled: true
+  severity: medium
+  null_threshold_pct: 1.0
+
+uniqueness_duplicate:
+  enabled: false
+
+alerting:
+  min_severity: high
+  channels: []

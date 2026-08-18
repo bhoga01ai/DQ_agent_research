@@ -1,0 +1,33 @@
+table:
+  project: my-project
+  dataset: silver
+  table: orders_enriched
+
+layer: silver
+
+upstream:
+  bronze_table:
+    project: my-project
+    dataset: bronze
+    table: orders_raw
+
+completeness_check:
+  enabled: true
+  severity: medium
+  columns: [order_id, customer_id, customer_name, order_amount]
+  null_threshold_pct: 0.5
+
+uniqueness_duplicate:
+  enabled: true
+  severity: high
+  key_columns: [order_id]
+  max_duplicate_rate_pct: 0.0
+
+schema_validation:
+  enabled: true
+  severity: high
+  expected_schema_ref: "schemas/silver/orders_enriched.json"
+
+alerting:
+  min_severity: high
+  channels: ["slack:#dq-alerts"]
