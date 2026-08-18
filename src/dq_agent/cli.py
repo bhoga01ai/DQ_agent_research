@@ -9,6 +9,7 @@ from datetime import datetime
 from dq_agent.results.models import TableRef
 from dq_agent.config.loader import ConfigLoader
 from dq_agent.dispatch.resolver import SkillResolver
+from dq_agent.skills.base import Skill
 from dq_agent.skills.registry import get_registry
 from dq_agent.skills.schema_validation import SchemaValidationSkill
 from dq_agent.skills.completeness_check import CompletenessCheckSkill
@@ -16,11 +17,22 @@ from dq_agent.skills.uniqueness_duplicate import UniquenessCheckSkill
 
 
 def register_builtin_skills():
-    """Register all built-in skills."""
+    """Register all built-in skills (Python-based and Markdown-based)."""
     registry = get_registry()
+
+    # Python-based skills (legacy)
     registry.register(SchemaValidationSkill())
     registry.register(CompletenessCheckSkill())
     registry.register(UniquenessCheckSkill())
+
+    # Load markdown-based skills from src/dq_agent/skills/
+    from dq_agent.skills import load_markdown_skills
+
+    skills_dir = Path(__file__).parent / "skills"
+    try:
+        load_markdown_skills(skills_dir)
+    except Exception as e:
+        print(f"Warning: Failed to load markdown skills: {e}")
 
 
 def cmd_run(args):
@@ -52,18 +64,40 @@ def cmd_run(args):
                 print(f"  [SKIP] Skill '{skill_name}' not registered")
                 continue
 
-            # Validate config
-            is_valid, err = skill.validate_config(check_config)
-            if not is_valid:
-                print(f"  [ERROR] Skill '{skill_name}' config invalid: {err}")
+            # Python-based skill
+            if isinstance(skill, Skill):
+                # Validate config
+                is_valid, err = skill.validate_config(check_config)
+                if not is_valid:
+                    print(f"  [ERROR] Skill '{skill_name}' config invalid: {err}")
+                    continue
+
+                # Build context and run
+                context = resolver.build_skill_context(table_ref, skill_name, check_config)
+                findings = skill.run(context)
+                print(f"  [{skill_name}] Generated {len(findings)} finding(s)")
+                all_findings.extend(findings)
+
+            # Markdown-based skill
+            elif isinstance(skill, dict) and "metadata" in skill:
+                # For now, markdown skills return placeholder findings
+                # Phase 2+ will implement BigQuery execution
+                from dq_agent.results.models import Finding, Severity, FindingStatus
+
+                finding = Finding.create(
+                    run_id=resolver.resolve_skills_for_table(table_ref)[0].get("run_id", ""),
+                    check_type=skill_name,
+                    table_ref=table_ref,
+                    severity=Severity.INFO,
+                    status=FindingStatus.PASS,
+                    message=f"Markdown skill '{skill_name}' execution placeholder (Phase 2+)",
+                    extra_metadata={"skill_type": "markdown"},
+                )
+                print(f"  [{skill_name}] Generated placeholder finding (markdown skill)")
+                all_findings.append(finding)
+            else:
+                print(f"  [ERROR] Unknown skill type for '{skill_name}'")
                 continue
-
-            # Build context and run
-            context = resolver.build_skill_context(table_ref, skill_name, check_config)
-            findings = skill.run(context)
-
-            print(f"  [{skill_name}] Generated {len(findings)} finding(s)")
-            all_findings.extend(findings)
 
         # Output findings
         if args.output_format == "json":

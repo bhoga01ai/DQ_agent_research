@@ -335,6 +335,9 @@ wheels = [
 name = "dq-agent"
 version = "0.1.0"
 source = { editable = "." }
+dependencies = [
+    { name = "google-cloud-vertexai" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -354,6 +357,7 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "google-cloud-vertexai", specifier = ">=0.0.1" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -494,6 +498,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ce/7e/73bb7512df1d1aad6ce3f9aed847cd40e0cd400ba4a85d86ab8eb412e9cc/google_cloud_storage-3.13.1.tar.gz", hash = "sha256:a80bf8cac2794808aa61c50c5f769ecbbe2d10331bacd0d69d30e59b14b346b2", size = 17341051, upload-time = "2026-08-06T06:24:42.229Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/06/6f/d69f0e185e08ddb58c323a0a935af2b492907b5de362bc08933b0a3b5644/google_cloud_storage-3.13.1-py3-none-any.whl", hash = "sha256:98208de6c21e85cecd3eb44551894efff33d98365500e178867d4305854a770a", size = 341486, upload-time = "2026-08-06T06:23:36.548Z" },
+]
+
+[[package]]
+name = "google-cloud-vertexai"
+version = "0.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/5a/dcd3a7498cc0b8abeb778f2bfbc76973e3e64769176e3a78cf36027aef57/google_cloud_vertexai-0.0.1.tar.gz", hash = "sha256:467bdaa092b531dd1af5b3913d6a89215dcecb7d57232622505337cc8cea4959", size = 5055, upload-time = "2025-10-07T14:10:38.177Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/63/81c89031f0832cc6c5d044f97bf2f72cb481116130adba1e499c7d3e9e32/google_cloud_vertexai-0.0.1-py3-none-any.whl", hash = "sha256:b6589f47339e3a7563ee45b613cd0fe22d57b7c373d183f9357846c53bbf1080", size = 5460, upload-time = "2025-10-07T14:10:37.297Z" },
 ]
 
 [[package]]
